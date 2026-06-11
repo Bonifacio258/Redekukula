@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>Kukhula Pabhodzi - Rede de Crescimento e Entreajuda</title>
+    <script src="https://cdn.sheetjs.com/xlsx-0.20.2/package/dist/xlsx.full.min.js"></script>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <div class="libras-widget" id="libras-btn" onclick="toggleLibrasModal()">
+        <img src="https://upload.wikimedia.org/wikipedia/commons/1/11/S%C3%ADmbolo_Internacional_da_Surdez_e_da_LIBRAS.png" alt="Libras" class="libras-icon">
+    </div>
+    <div class="libras-modal d-none" id="libras-modal">
+        <div class="libras-modal-header">
+            <span>🤟 Intérprete KULA</span>
+            <button onclick="toggleLibrasModal()">✖</button>
+        </div>
+        <div class="libras-video-placeholder">
+            📢 A Rede Kukhula Pabhodzi oferece acessibilidade em Libras para todos os conteúdos. Em breve, vídeos com tradução completa.
+        </div>
+    </div>
+
+    <header class="navbar" id="top-navbar">
+        <div class="nav-left-options">
+            <span>🎨 Customizar Fundo:</span>
+            <input type="color" id="bg-chooser" value="#f5f7fa" onchange="mudarFundoUsuario(this.value)">
+        </div>
+        <div class="nav-links">
+            <button onclick="voltarParaHome()" class="nav-btn-home">🏠 Início</button>
+            <a href="#" onclick="abrirDashboard(event)">📊 Métricas</a>
+            <a href="#" onclick="abrirPainelAdmin(event)">✚ Adicionar Conteúdo</a>
+        </div>
+    </header>
+
+    <main class="main-content" id="home-screen">
+        <div class="logo-container">
+            <img src="logo.jpg" alt="Logo KULA" class="main-logo-img" onerror="this.src='https://placehold.co/400x200/003366/white?text=KUKHULA+PABHODZI'">
+            <p class="logo-sub">Crescer Juntos • Entreajuda • Inclusão</p>
+        </div>
+        <div class="search-box">
+            <span class="search-icon">🔍</span>
+            <input type="text" id="search-input" placeholder="Pesquise por palavra-chave ou digite 'dashboard'...">
+            <span class="mic-icon" id="mic-btn" onclick="iniciarReconhecimentoVoz()">🎤</span>
+        </div>
+        <section class="news-section">
+            <h2>📰 Noticiário da Rede Kukhula</h2>
+            <div class="news-grid" id="news-grid-target">
+                <p style="text-align:center; color:gray;">Nenhum conteúdo cadastrado. Use o painel Admin para adicionar.</p>
+            </div>
+        </section>
+    </main>
+
+    <section class="results-container d-none" id="results-screen">
+        <div class="results-header">
+            <img src="logo.jpg" class="logo-small" onclick="voltarParaHome()" onerror="this.src='https://placehold.co/40x40/003366/white?text=K'">
+            <div class="search-box search-box-small">
+                <input type="text" id="search-input-results" placeholder="Pesquisar...">
+                <span class="search-icon">🔍</span>
+                <span class="mic-icon" onclick="iniciarReconhecimentoVozResults()">🎤</span>
+            </div>
+        </div>
+        <div id="search-results-target"></div>
+    </section>
+
+    <section class="article-container d-none" id="article-screen">
+        <button class="btn-voltar" onclick="voltarParaResultados()">← Voltar para Resultados</button>
+        <div id="article-content-target"></div>
+    </section>
+
+    <section class="dashboard-container d-none" id="dashboard-screen">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom: 20px;">
+            <h1 style="color:#003366;">📈 Painel de Impacto Coletivo</h1>
+        </div>
+        <div class="metrics-grid" id="dynamic-metrics"></div>
+        <div class="dashboard-charts">
+            <h2>Distribuição de Esforços por Pilar Estratégico</h2>
+            <div class="bar-chart-container">
+                <div class="chart-row"><span>Educação Contínua</span><div class="bar-bg"><div class="bar-fill" style="width:45%; background:#003366">45%</div></div></div>
+                <div class="chart-row"><span>Ensino Técnico</span><div class="bar-bg"><div class="bar-fill" style="width:30%; background:#4CAF50">30%</div></div></div>
+                <div class="chart-row"><span>Alcance Global</span><div class="bar-bg"><div class="bar-fill" style="width:15%; background:#ab47bc">15%</div></div></div>
+                <div class="chart-row"><span>Infraestrutura</span><div class="bar-bg"><div class="bar-fill" style="width:10%; background:#f15b24">10%</div></div></div>
+            </div>
+        </div>
+    </section>
+
+    <section class="admin-container d-none" id="admin-screen">
+        <div class="admin-box">
+            <h2>✍️ Gerenciar Conteúdos</h2>
+            <p style="font-size:14px; margin-bottom: 15px;">Cadastre novos artigos, projetos ou editais. Eles aparecerão nas buscas e como notícias.</p>
+            <form id="admin-form" onsubmit="salvarNovoConteudo(event)">
+                <label>ID único (ex: projeto2025):</label>
+                <input type="text" id="form-id" required>
+                <label>Título:</label>
+                <input type="text" id="form-titulo" required>
+                <label>Palavras-chave (separadas por vírgula):</label>
+                <input type="text" id="form-palavras" required>
+                <label>Resumo curto:</label>
+                <input type="text" id="form-resumo" required>
+                <label>Conteúdo completo (HTML seguro):</label>
+                <textarea id="form-conteudo" rows="5" required></textarea>
+                <button type="submit" class="btn-salvar-admin">Publicar Conteúdo</button>
+                <button type="button" class="btn-excluir" onclick="limparFormularioAdmin()">Limpar Formulário</button>
+            </form>
+            <div style="margin-top: 20px;">
+                <h3>🗑️ Excluir Conteúdo Existente</h3>
+                <select id="excluir-select" style="width:100%; padding:10px; margin:10px 0;"></select>
+                <button class="btn-excluir" onclick="excluirConteudo()">Excluir Selecionado</button>
+            </div>
+            <div class="excel-actions">
+                <button class="btn-excel btn-excel-excel" onclick="exportarParaExcel()">📎 Exportar para Excel</button>
+                <button class="btn-excel" onclick="baixarModeloExcel()">📄 Baixar modelo Excel</button>
+                <label for="import-excel" class="btn-excel" style="background:#ff9800; display:inline-block; padding:12px 20px; border-radius:40px; cursor:pointer;">📂 Importar Excel</label>
+                <input type="file" id="import-excel" accept=".xlsx, .xls" style="display:none" onchange="importarDoExcel(event)">
+            </div>
+            <p style="font-size:12px; margin-top:15px;">O Excel deve conter as colunas: id, palavrasChave, titulo, resumo, conteudoCompleto.</p>
+        </div>
+    </section>
+
+    <script src="script.js"></script>
+</body>
+</html>
